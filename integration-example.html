@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Пример встраивания справочника в проект агентства</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #edf2f7; color: #183047; font: 16px/1.5 "Segoe UI", Arial, sans-serif; }
+      .agency-shell { max-width: 1500px; margin: 0 auto; padding: 24px; }
+      .agency-header { padding: 24px; margin-bottom: 22px; border-radius: 16px; background: #182f4b; color: white; }
+      .agency-header h1 { margin: 0 0 6px; font-size: 24px; }
+      .agency-header p { margin: 0; color: #c7d5e4; }
+      .agency-note { margin: 0 0 12px; color: #52667a; font-size: 13px; }
+      @media (max-width: 600px) { .agency-shell { padding: 10px; } .agency-header { padding: 17px; } }
+    </style>
+  </head>
+  <body>
+    <div class="agency-shell">
+      <header class="agency-header">
+        <h1>Портал туристического агентства</h1>
+        <p>Пример стороннего проекта: его оформление остаётся независимым от встроенного справочника China Eastern Airlines.</p>
+      </header>
+      <p class="agency-note">Компонент можно разместить внутри любого раздела портала:</p>
+      <ce-agent-rules asset-base="./assets/"></ce-agent-rules>
+    </div>
+    <script src="data/pages-data.js"></script>
+    <script src="src/mu-rules.js"></script>
+  </body>
+</html>

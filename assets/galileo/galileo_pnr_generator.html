@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galileo PNR Generator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131a2e;--panel2:#0f1730;--line:#28345a;--muted:#a8b6dd;--text:#e9eeff;--accent:#58a6ff;--warn:#ffcf70;--danger:#ff8d8d;--good:#8fddb0}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}header{position:sticky;top:0;z-index:5;padding:16px 22px;background:#0d1426;border-bottom:1px solid #1f2741}header h1{margin:0;font-size:20px}.wrap{max-width:1160px;margin:auto;padding:20px}.card{background:var(--panel);border:1px solid #1f2741;border-radius:15px;padding:17px;margin-bottom:14px;box-shadow:0 8px 24px #0003}.card h2,.card h3{margin:2px 0 12px;font-size:16px;color:#cfe0ff}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}.col-2{grid-column:span 2}.col-3{grid-column:span 3}.col-4{grid-column:span 4}.col-5{grid-column:span 5}.col-6{grid-column:span 6}.col-8{grid-column:span 8}.col-12{grid-column:span 12}label{display:block;margin:4px 0 5px;color:var(--muted);font-size:12px}input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;min-width:0}input::placeholder,textarea::placeholder{color:#7483ad}input[type=checkbox]{width:auto;accent-color:var(--accent)}.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin:8px 0}.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#06172d;font-weight:750;cursor:pointer}.btn.secondary{background:#263459;border:1px solid #3a4c7e;color:var(--text)}.btn.ghost{background:transparent;border:1px dashed #536ca9;color:#c6d5ff}.btn:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:99px;background:#1a2546;border:1px solid #2b3a6c;color:#c3d3ff;font-size:11px}.notice{padding:11px 13px;border-radius:10px;background:#172443;border:1px solid #344977;color:#d8e4ff;margin:10px 0}.notice.warn{background:#342912;border-color:#725522;color:#ffdda0}.notice.danger{background:#351d25;border-color:#713746;color:#ffd4db}.notice.good{background:#162d27;border-color:#2d614e;color:#c0f2d6}.pax-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.pax-head h3{margin:0 0 12px}.pax-type-fields{display:contents}textarea{min-height:330px;resize:vertical;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}.errors{color:var(--danger);font-size:13px;margin:0 0 10px}.errors ul{margin:5px 0;padding-left:22px}.footer{padding:4px 2px 18px;color:var(--muted);font-size:12px}.hidden{display:none!important}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #79b7ff;outline-offset:2px}
+@media(max-width:800px){.col-2,.col-3,.col-4,.col-5,.col-6,.col-8{grid-column:span 6}.wrap{padding:12px}.grid{gap:8px}}
+@media(max-width:520px){header{padding:13px 15px}.wrap{padding:10px}.card{padding:13px}.col-2,.col-3,.col-4,.col-5,.col-6,.col-8,.col-12{grid-column:span 12}.row>.btn{flex:1}.pax-head{align-items:flex-start}}
+@media print{ :root{color-scheme:light;--bg:white;--panel:white;--panel2:white;--line:#bbb;--muted:#444;--text:#111}.wrap{max-width:none;padding:0}header{position:static;background:white;color:#111;border-color:#aaa}.card{box-shadow:none;break-inside:avoid}.no-print{display:none!important}textarea{min-height:420px;color:#111;background:white}}
+</style>
+<style>
+.result-windows{display:grid;gap:10px;margin:10px 0}.result-window{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}.result-window h3{margin:0 0 8px;font-size:14px;color:#cfe0ff}.copy-lines{display:grid;gap:5px}.copy-line{display:block;width:100%;text-align:left;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 9px;cursor:pointer;user-select:text}.copy-line:hover,.copy-line:focus-visible{background:#182747;border-color:#4b70b7;outline:none}.copy-line.copied{border-color:#4d9b75;color:#b5f0d0}.copy-line.copy-failed{border-color:var(--warn);color:var(--warn)}.raw-commands{margin-top:12px}.raw-commands summary{cursor:pointer;color:var(--muted);font-size:13px}.raw-commands textarea{margin-top:9px}@media print{.copy-line{background:white;color:#111;border-color:#bbb;break-inside:avoid}.raw-commands{display:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Генератор элементов PNR · Travelport / Galileo <span class="pill">локальный HTML</span></h1></header>
+<main class="wrap">
+  <section class="card">
+    <h2>Перед началом</h2>
+    <div class="notice warn"><b>Генератор создает только текст команд — не подключается к Galileo и не выполняет их.</b> Маршрут (авиасегменты) здесь не формируется: добавьте и проверьте сегменты отдельно в Galileo. Сохранение командой <code>E</code> выключено по умолчанию.</div>
+    <div class="notice">Используйте латинское написание как в документе. В Galileo для обычного PNR допускается не более 9 пассажиров; для группы нужен отдельный процесс. Коды и SSR сверяйте с локальной справкой и правилами перевозчика.</div>
+    <p class="small">Конфиденциальность: данные пассажиров и параметры автоматически сохраняются только в хранилище этого браузера на этом устройстве, чтобы восстановить их после обновления; на сервер они не отправляются. Кнопка «Очистить всех» удаляет сохранённые записи пассажиров. Не используйте реальные паспортные данные на общедоступных устройствах.</p>
+  </section>
+
+  <section class="card">
+    <h2>Общие параметры</h2>
+    <div class="grid">
+      <div class="col-2"><label for="airline">Код перевозчика для SSR</label><input id="airline" maxlength="3" value="YY" placeholder="SU"><div class="small">YY — общий код из учебного примера; если требуется, укажите конкретного перевозчика.</div></div>
+      <div class="col-3"><label for="agencyPhone">Телефон агентства · Smartway</label><input id="agencyPhone" value="+78007751428" placeholder="+74951234567"></div>
+      <div class="col-3"><label for="agencyEmail">Email агентства (фиксированный)</label><input id="agencyEmail" type="email" value="aviaservice@smartway.today" readonly></div>
+      <div class="col-2"><label for="tkxl">Дата тайм-лимита</label><input id="tkxl" type="date"></div>
+      <div class="col-2"><label for="tkxl_time">Время UTC</label><input id="tkxl_time" type="time" aria-label="Время тайм-лимита UTC"><div class="small">Zulu</div></div>
+      <div class="col-12 small">Только дата → T.TAU/DDMMM. Дата + время UTC → T.TAW/DDMMM/HHMM; TAW сохраняет заданное время для последующего ручного переноса в очередь.</div>
+    </div>
+    <h3 style="margin-top:16px">Какие SSR включить</h3>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="makeDocs" checked> DOCS — паспортные данные</label>
+      <label class="check"><input type="checkbox" id="makeCtce" checked> CTCE — email пассажира</label>
+      <label class="check"><input type="checkbox" id="makeCtcm" checked> CTCM — телефон пассажира</label>
+      <label class="check"><input type="checkbox" id="makeFoid" checked> FOID — номер документа</label>
+    </div>
+    <label class="check"><input type="checkbox" id="includeEnd"> Добавить команду E в конец <b>(сохранение PNR; оставьте выключенным до проверки маршрута)</b></label>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:2px 0 12px">Пассажиры</h2><span id="countHelp" class="small" aria-live="polite"></span></div>
+    <div id="passengers"></div>
+    <div class="row no-print">
+      <button class="btn" id="add" type="button">Добавить пассажира</button>
+      <button class="btn secondary" id="add2" type="button">+2 быстро</button>
+      <button class="btn ghost" id="demo" type="button">Заполнить учебный пример</button>
+      <button class="btn secondary" id="clear" type="button">Очистить всех</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Результат</h2>
+    <div id="errors" class="errors" role="alert" aria-live="assertive"></div>
+    <div class="row no-print" style="margin-bottom:10px">
+      <button class="btn" id="generate" type="button">Сгенерировать</button>
+      <button class="btn secondary" id="download" type="button">Скачать .txt</button>
+      <button class="btn ghost" id="print" type="button">Печать / PDF</button>
+    </div>
+    <div id="resultGroups" class="result-windows" aria-live="polite"><p class="small">После генерации команды появятся отдельными окнами для каждого пассажира. Нажмите на строку, чтобы скопировать только ее.</p></div>
+    <details class="raw-commands"><summary>Показать полный текст команд</summary><textarea id="out" placeholder="Здесь появятся команды Galileo…" aria-label="Полный текст сгенерированных команд" spellcheck="false"></textarea></details>
+    <p class="small">Ориентиры: сначала N. пассажиров; затем контакты агентства P.; далее P.MOWM и SSR каждого пассажира; тайм-лимит T.TAU/ (дата) или T.TAW/ (дата и время UTC) — в конце. Точные форматы и требования зависят от PCC и перевозчика.</p>
+  </section>
+  <footer class="footer">Учебный генератор Travelport/Galileo. Перед вводом в рабочую систему проверьте каждый элемент, сегменты, статусы и требования перевозчика.</footer>
+</main>
+
+<template id="paxTemplate">
+  <article class="pax card">
+    <div class="pax-head"><h3>Пассажир</h3><button type="button" class="btn secondary del">Удалить</button></div>
+    <div class="grid">
+      <div class="col-3"><label>Фамилия</label><input data-key="lastName" autocomplete="off" placeholder="IVANOV"></div>
+      <div class="col-3"><label>Имя</label><input data-key="firstName" autocomplete="off" placeholder="SERGEY"></div>
+      <div class="col-2"><label>Тип пассажира</label><select data-key="type"><option value="ADT">Взрослый</option><option value="CHD">Ребенок 2–11</option><option value="INF">Младенец до 2 лет</option></select></div>
+      <div class="col-2"><label>Титул</label><select data-key="title"><option>MR</option><option>MRS</option><option>MISS</option><option>MS</option><option>MSTR</option></select></div>
+      <div class="col-2"><label>Пол (DOCS)</label><select data-key="gender"><option value="M">Мужской (M)</option><option value="F">Женский (F)</option></select></div>
+      <div class="col-3"><label>Дата рождения</label><input data-key="dob" type="date"></div>
+      <div class="col-3 child-only hidden"><label>PTC ребенка</label><select data-key="childPtc"><option value="">Выберите</option><option>C02</option><option>C03</option><option>C04</option><option>C05</option><option>C06</option><option>C07</option><option>C08</option><option>C09</option><option>C10</option><option>C11</option></select><div class="small">Сверьте PTC с возрастом на дату поездки.</div></div>
+      <div class="col-3 docs-only"><label>Номер паспорта</label><input data-key="passport" autocomplete="off" placeholder="123456789"></div>
+      <div class="col-3 docs-only"><label>Паспорт действителен до</label><input data-key="passExpiry" type="date"></div>
+      <div class="col-3 docs-only"><label>Гражданство</label><select data-key="citizenship" class="country"></select></div>
+      <div class="col-3 docs-only"><label>Страна выдачи паспорта</label><select data-key="issueCountry" class="country"></select><label class="check"><input data-key="issueAuto" type="checkbox" checked> Как гражданство</label></div>
+      <div class="col-3"><label>Телефон пассажира для P.MOWM / CTCM</label><input data-key="phone" type="tel" placeholder="+79991234567"></div>
+      <div class="col-4"><label>Email пассажира</label><input data-key="email" type="email" placeholder="name@example.com"></div>
+      <div class="col-3"><label>Перевозчик для SSR (override)</label><input data-key="airlineOverride" maxlength="3" placeholder="общий код"></div>
+    </div>
+  </article>
+</template>
+<script>
+'use strict';
+const months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+// ISO 3166 alpha-2/alpha-3: select displays the familiar alpha-3; Galileo SSR DOCS receives alpha-2.
+const countries=[["AW","ABW","Aruba"],["AF","AFG","Афганистан"],["AO","AGO","Ангола"],["AI","AIA","Anguilla"],["AX","ALA","Åland Islands"],["AL","ALB","Албания"],["AD","AND","Андорра"],["AE","ARE","ОАЭ"],["AR","ARG","Аргентина"],["AM","ARM","Армения"],["AS","ASM","American Samoa"],["AG","ATG","Antigua \u0026 Barbuda"],["AU","AUS","Австралия"],["AT","AUT","Австрия"],["AZ","AZE","Азербайджан"],["BI","BDI","Burundi"],["BE","BEL","Бельгия"],["BJ","BEN","Benin"],["BQ","BES","Bonaire, Sint Eustatius and Saba"],["BF","BFA","Burkina Faso"],["BD","BGD","Бангладеш"],["BG","BGR","Болгария"],["BH","BHR","Бахрейн"],["BS","BHS","Багамы"],["BA","BIH","Босния и Герцеговина"],["BL","BLM","St. Barthélemy"],["BY","BLR","Беларусь"],["BZ","BLZ","Белиз"],["BM","BMU","Bermuda"],["BO","BOL","Боливия"],["BR","BRA","Бразилия"],["BB","BRB","Barbados"],["BN","BRN","Brunei"],["BT","BTN","Bhutan"],["BW","BWA","Botswana"],["CF","CAF","Central African Republic"],["CA","CAN","Канада"],["CC","CCK","Cocos (Keeling) Islands"],["CH","CHE","Швейцария"],["CL","CHL","Чили"],["CN","CHN","Китай"],["CI","CIV","Côte d’Ivoire"],["CM","CMR","Cameroon"],["CD","COD","Congo (DRC)"],["CG","COG","Congo"],["CK","COK","Cook Islands"],["CO","COL","Колумбия"],["KM","COM","Comoros"],["CV","CPV","Cabo Verde"],["CR","CRI","Коста-Рика"],["CU","CUB","Куба"],["CW","CUW","Curaçao"],["CX","CXR","Christmas Island"],["KY","CYM","Cayman Islands"],["CY","CYP","Кипр"],["CZ","CZE","Чехия"],["DE","DEU","Германия"],["DJ","DJI","Djibouti"],["DM","DMA","Dominica"],["DK","DNK","Дания"],["DO","DOM","Доминиканская Республика"],["DZ","DZA","Алжир"],["EC","ECU","Эквадор"],["EG","EGY","Египет"],["ER","ERI","Eritrea"],["ES","ESP","Испания"],["EE","EST","Эстония"],["ET","ETH","Эфиопия"],["FI","FIN","Финляндия"],["FJ","FJI","Fiji"],["FK","FLK","Falkland Islands"],["FR","FRA","Франция"],["FO","FRO","Faroe Islands"],["FM","FSM","Micronesia"],["GA","GAB","Gabon"],["GB","GBR","Великобритания"],["GE","GEO","Грузия"],["GG","GGY","Guernsey"],["GH","GHA","Гана"],["GI","GIB","Gibraltar"],["GN","GIN","Guinea"],["GP","GLP","Guadeloupe"],["GM","GMB","Gambia"],["GW","GNB","Guinea-Bissau"],["GQ","GNQ","Equatorial Guinea"],["GR","GRC","Греция"],["GD","GRD","Grenada"],["GL","GRL","Greenland"],["GT","GTM","Guatemala"],["GF","GUF","French Guiana"],["GU","GUM","Guam"],["GY","GUY","Guyana"],["HK","HKG","Гонконг"],["HN","HND","Honduras"],["HR","HRV","Хорватия"],["HT","HTI","Haiti"],["HU","HUN","Венгрия"],["ID","IDN","Индонезия"],["IM","IMN","Isle of Man"],["IN","IND","Индия"],["IO","IOT","British Indian Ocean Territory"],["IE","IRL","Ирландия"],["IR","IRN","Иран"],["IQ","IRQ","Ирак"],["IS","ISL","Исландия"],["IL","ISR","Израиль"],["IT","ITA","Италия"],["JM","JAM","Ямайка"],["JE","JEY","Jersey"],["JO","JOR","Jordan"],["JP","JPN","Япония"],["KZ","KAZ","Казахстан"],["KE","KEN","Кения"],["KG","KGZ","Кыргызстан"],["KH","KHM","Камбоджа"],["KI","KIR","Kiribati"],["KN","KNA","St. Kitts \u0026 Nevis"],["KR","KOR","Республика Корея"],["KW","KWT","Кувейт"],["LA","LAO","Лаос"],["LB","LBN","Ливан"],["LR","LBR","Liberia"],["LY","LBY","Libya"],["LC","LCA","St. Lucia"],["LI","LIE","Liechtenstein"],["LK","LKA","Шри-Ланка"],["LS","LSO","Lesotho"],["LT","LTU","Литва"],["LU","LUX","Люксембург"],["LV","LVA","Латвия"],["MO","MAC","Макао"],["MF","MAF","St. Martin"],["MA","MAR","Марокко"],["MC","MCO","Monaco"],["MD","MDA","Молдова"],["MG","MDG","Madagascar"],["MV","MDV","Maldives"],["MX","MEX","Мексика"],["MH","MHL","Marshall Islands"],["MK","MKD","North Macedonia"],["ML","MLI","Mali"],["MT","MLT","Мальта"],["MM","MMR","Мьянма"],["ME","MNE","Черногория"],["MN","MNG","Монголия"],["MP","MNP","Northern Mariana Islands"],["MZ","MOZ","Mozambique"],["MR","MRT","Mauritania"],["MS","MSR","Montserrat"],["MQ","MTQ","Martinique"],["MU","MUS","Маврикий"],["MW","MWI","Malawi"],["MY","MYS","Малайзия"],["YT","MYT","Mayotte"],["NA","NAM","Namibia"],["NC","NCL","New Caledonia"],["NE","NER","Niger"],["NF","NFK","Norfolk Island"],["NG","NGA","Nigeria"],["NI","NIC","Nicaragua"],["NU","NIU","Niue"],["NL","NLD","Нидерланды"],["NO","NOR","Норвегия"],["NP","NPL","Непал"],["NR","NRU","Nauru"],["NZ","NZL","Новая Зеландия"],["OM","OMN","Оман"],["PK","PAK","Пакистан"],["PA","PAN","Панама"],["PN","PCN","Pitcairn Islands"],["PE","PER","Перу"],["PH","PHL","Филиппины"],["PW","PLW","Palau"],["PG","PNG","Papua New Guinea"],["PL","POL","Польша"],["PR","PRI","Пуэрто-Рико"],["KP","PRK","North Korea"],["PT","PRT","Португалия"],["PY","PRY","Paraguay"],["PS","PSE","Палестина"],["PF","PYF","French Polynesia"],["QA","QAT","Катар"],["RE","REU","Réunion"],["RO","ROU","Румыния"],["RU","RUS","Россия"],["RW","RWA","Rwanda"],["SA","SAU","Саудовская Аравия"],["SD","SDN","Sudan"],["SN","SEN","Сенегал"],["SG","SGP","Сингапур"],["SH","SHN","St Helena, Ascension, Tristan da Cunha"],["SJ","SJM","Svalbard \u0026 Jan Mayen"],["SB","SLB","Solomon Islands"],["SL","SLE","Sierra Leone"],["SV","SLV","El Salvador"],["SM","SMR","San Marino"],["SO","SOM","Somalia"],["PM","SPM","St. Pierre \u0026 Miquelon"],["RS","SRB","Сербия"],["SS","SSD","South Sudan"],["ST","STP","São Tomé \u0026 Príncipe"],["SR","SUR","Suriname"],["SK","SVK","Словакия"],["SI","SVN","Словения"],["SE","SWE","Швеция"],["SZ","SWZ","Eswatini"],["SX","SXM","Sint Maarten"],["SC","SYC","Seychelles"],["SY","SYR","Syria"],["TC","TCA","Turks \u0026 Caicos Islands"],["TD","TCD","Chad"],["TG","TGO","Togo"],["TH","THA","Таиланд"],["TJ","TJK","Таджикистан"],["TK","TKL","Tokelau"],["TM","TKM","Туркменистан"],["TL","TLS","Timor-Leste"],["TO","TON","Tonga"],["TT","TTO","Trinidad \u0026 Tobago"],["TN","TUN","Тунис"],["TR","TUR","Турция"],["TV","TUV","Tuvalu"],["TW","TWN","Тайвань"],["TZ","TZA","Tanzania"],["UG","UGA","Uganda"],["UA","UKR","Украина"],["UM","UMI","U.S. Outlying Islands"],["UY","URY","Уругвай"],["US","USA","США"],["UZ","UZB","Узбекистан"],["VA","VAT","Ватикан"],["VC","VCT","St. Vincent \u0026 Grenadines"],["VE","VEN","Венесуэла"],["VG","VGB","British Virgin Islands"],["VI","VIR","U.S. Virgin Islands"],["VN","VNM","Вьетнам"],["VU","VUT","Vanuatu"],["WF","WLF","Wallis \u0026 Futuna"],["WS","WSM","Samoa"],["YE","YEM","Йемен"],["ZA","ZAF","ЮАР"],["ZM","ZMB","Замбия"],["ZW","ZWE","Зимбабве"]];
+const countryOptions=[...new Map(countries.filter(([,a3])=>a3!=='XKX').map(row=>[row[1],row])).values()].sort((a,b)=>a[2].localeCompare(b[2],'ru'));
+const iso2By3=Object.fromEntries(countryOptions.map(([a2,a3])=>[a3,a2]));
+const passengers=document.getElementById('passengers'),template=document.getElementById('paxTemplate'),out=document.getElementById('out'),errors=document.getElementById('errors'),resultGroups=document.getElementById('resultGroups');
+const getBlocks=()=>[...passengers.querySelectorAll('.pax')];
+const translitMap={А:'A',Б:'B',В:'V',Г:'G',Д:'D',Е:'E',Ё:'E',Ж:'ZH',З:'Z',И:'I',Й:'I',К:'K',Л:'L',М:'M',Н:'N',О:'O',П:'P',Р:'R',С:'S',Т:'T',У:'U',Ф:'F',Х:'KH',Ц:'TS',Ч:'CH',Ш:'SH',Щ:'SHCH',Ъ:'',Ы:'Y',Ь:'',Э:'E',Ю:'YU',Я:'YA'};
+function latin(value){return String(value||'').toUpperCase().replace(/[А-ЯЁ]/g,ch=>translitMap[ch]??ch).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z]/g,'')}
+function dateParts(value){if(!value)return null;const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;return {y,mo,d}}
+function ddmmm(value,withYear=true){const p=dateParts(value);return p?String(p.d).padStart(2,'0')+months[p.mo-1]+(withYear?String(p.y).slice(-2):''):''}
+function encodeEmail(email){return String(email||'').trim().toLowerCase().replace(/@/g,'//').replace(/_/g,'--')}
+function phoneDigits(phone){return String(phone||'').replace(/\D/g,'')}
+function addPassenger(values={}){
+ if(getBlocks().length>=9)return;
+ const fragment=template.content.cloneNode(true),block=fragment.querySelector('.pax');
+ block.querySelectorAll('[data-key]').forEach(el=>{const key=el.dataset.key;if(values[key]!==undefined){if(el.type==='checkbox')el.checked=Boolean(values[key]);else el.value=values[key]}});
+ block.querySelectorAll('.country').forEach(sel=>{countryOptions.forEach(([a2,a3,name])=>{const opt=document.createElement('option');opt.value=a3;opt.textContent=`${name} — ${a3} (${a2})`;sel.appendChild(opt)});sel.value=values[sel.dataset.key]||'RUS'});
+ block.querySelector('.del').addEventListener('click',()=>{block.remove();renumber();saveState()});
+ block.querySelector('[data-key="type"]').addEventListener('change',()=>updatePassengerFields(block));
+ block.querySelector('[data-key="gender"]').addEventListener('change',()=>updatePassengerFields(block));
+ const cit=block.querySelector('[data-key="citizenship"]'),issue=block.querySelector('[data-key="issueCountry"]'),auto=block.querySelector('[data-key="issueAuto"]');
+ cit.addEventListener('change',()=>{if(auto.checked)issue.value=cit.value});issue.addEventListener('change',()=>{auto.checked=false});auto.addEventListener('change',()=>{if(auto.checked)issue.value=cit.value});
+ passengers.appendChild(fragment);updatePassengerFields(passengers.lastElementChild);renumber();
+}
+function updatePassengerFields(block){const type=block.querySelector('[data-key="type"]').value,gender=block.querySelector('[data-key="gender"]').value;block.querySelectorAll('.child-only').forEach(el=>el.classList.toggle('hidden',type!=='CHD'));if(type==='INF'||type==='CHD')block.querySelector('[data-key="title"]').value=gender==='F'?'MISS':'MSTR';else block.querySelector('[data-key="title"]').value=gender==='F'?'MRS':'MR';}
+function renumber(){const bs=getBlocks();bs.forEach((b,i)=>{b.querySelector('.pax-head h3').textContent=`Пассажир ${i+1}`});const count=bs.length;document.getElementById('countHelp').textContent=`${count} / 9 пассажиров`;document.getElementById('add').disabled=count>=9;document.getElementById('add2').disabled=count>7;out.value='';showErrors([]);renderResultGroups([],[],[])}
+function showErrors(list){errors.replaceChildren();if(!list.length)return;const title=document.createElement('b');title.textContent='Исправьте ошибки перед генерацией:';const ul=document.createElement('ul');list.forEach(text=>{const li=document.createElement('li');li.textContent=text;ul.appendChild(li)});errors.append(title,ul)}
+function copyWithExecCommand(text){const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.position='fixed';field.style.top='0';field.style.left='-9999px';field.style.opacity='0';document.body.appendChild(field);field.focus({preventScroll:true});field.select();field.setSelectionRange(0,field.value.length);let copied=false;try{copied=document.execCommand('copy')}catch(_error){}field.remove();return copied}
+async function copySingleLine(text){if(copyWithExecCommand(text))return true;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}}catch(_error){}return false}
+function renderResultGroups(agencyLines,passengerGroups,closingLines){resultGroups.replaceChildren();const groups=[...passengerGroups.map(group=>({title:group.title,lines:group.lines})),{title:'Общие команды агентства',lines:agencyLines},{title:'Тайм-лимит / завершение',lines:closingLines}].filter(group=>group.lines.length);if(!groups.length){const message=document.createElement('p');message.className='small';message.textContent='После генерации команды появятся отдельными окнами для каждого пассажира. Нажмите на строку, чтобы скопировать только ее.';resultGroups.appendChild(message);return}groups.forEach(group=>{const panel=document.createElement('section');panel.className='result-window';const heading=document.createElement('h3');heading.textContent=group.title;const list=document.createElement('div');list.className='copy-lines';group.lines.forEach((line,index)=>{const row=document.createElement('button');row.type='button';row.className='copy-line';row.textContent=line;row.setAttribute('aria-label',`Скопировать строку ${index+1}: ${line}`);row.title='Нажмите, чтобы скопировать только эту строку';row.addEventListener('click',async()=>{if(await copySingleLine(line)){row.classList.remove('copy-failed');row.classList.add('copied');row.setAttribute('aria-label',`Скопировано: ${line}`);row.title='Скопировано';window.setTimeout(()=>{if(!row.isConnected)return;row.classList.remove('copied');row.setAttribute('aria-label',`Скопировать строку ${index+1}: ${line}`);row.title='Нажмите, чтобы скопировать только эту строку'},1200);return}const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(row);selection.removeAllRanges();selection.addRange(range);row.classList.remove('copied');row.classList.add('copy-failed');row.setAttribute('aria-label',`Не удалось скопировать строку ${index+1}; выделена только она`);row.title='Не удалось скопировать автоматически — нажмите Ctrl+C для этой строки'});list.appendChild(row)});panel.append(heading,list);resultGroups.appendChild(panel)})}
+function generate(){
+ const bs=getBlocks(),problems=[],lines=[];
+ if(!bs.length)problems.push('Добавьте хотя бы одного пассажира.');
+ if(bs.length>9)problems.push('Индивидуальный PNR Galileo ограничен 9 пассажирами.');
+ const airline=(document.getElementById('airline').value||'').trim().toUpperCase();
+ if(!/^[A-Z0-9]{2,3}$/.test(airline))problems.push('Укажите код перевозчика для SSR (2–3 латинских символа; YY допустим как общий код только если это подходит вашей задаче).');
+ const agencyPhoneInput=document.getElementById('agencyPhone').value.trim().replace(/\s+/g,' '),agencyPhone=agencyPhoneInput.replace(/^\+/,''),agencyEmail=document.getElementById('agencyEmail').value.trim();
+ if(agencyEmail!=='aviaservice@smartway.today')problems.push('Email агентства должен быть aviaservice@smartway.today.');
+ if(!agencyPhoneInput)problems.push('Укажите телефон агентства; в P. будет добавлено название SMARTWAY.');
+ if(agencyPhoneInput&&(!/^\+?[0-9() .-]+$/.test(agencyPhoneInput)||phoneDigits(agencyPhoneInput).length<5))problems.push('Проверьте телефон агентства: используйте цифры и обычные телефонные разделители.');
+ const tkxl=document.getElementById('tkxl').value,tkxlTime=document.getElementById('tkxl_time').value;
+ if(tkxl&&!ddmmm(tkxl,false))problems.push('Проверьте дату тайм-лимита.');
+ if(tkxlTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(tkxlTime))problems.push('Укажите время UTC в формате 24 часа.');
+ if(tkxlTime&&!tkxl)problems.push('Для времени тайм-лимита сначала укажите дату.');
+ const makeDocs=document.getElementById('makeDocs').checked,makeCtce=document.getElementById('makeCtce').checked,makeCtcm=document.getElementById('makeCtcm').checked,makeFoid=document.getElementById('makeFoid').checked;
+ const adults=bs.filter(b=>b.querySelector('[data-key="type"]').value==='ADT').length,infants=bs.filter(b=>b.querySelector('[data-key="type"]').value==='INF').length;
+ if(infants>adults)problems.push('Младенцев не может быть больше, чем взрослых пассажиров.');
+ if(bs[0]?.querySelector('[data-key="type"]').value==='INF')problems.push('Младенец не может быть первым пассажиром в PNR.');
+ const records=bs.map((b,i)=>{
+  const get=k=>b.querySelector(`[data-key="${k}"]`).value.trim(),n=i+1,type=get('type'),last=latin(get('lastName')),first=latin(get('firstName')),title=get('title'),gender=get('gender'),dob=get('dob'),pass=get('passport').replace(/\s+/g,'').toUpperCase(),expiry=get('passExpiry'),cit3=get('citizenship'),issue3=get('issueCountry'),phone=get('phone'),email=get('email'),ptc=get('childPtc'),carrier=(get('airlineOverride')||airline).toUpperCase();
+  const error=(s)=>problems.push(`Пассажир ${n}: ${s}`);
+  if(!last)error('укажите фамилию латиницей или кириллицей.');if(!first)error('укажите имя латиницей или кириллицей.');
+  if(!/^[A-Z0-9]{2,3}$/.test(carrier))error('override перевозчика должен содержать 2–3 латинских символа.');
+  if((type==='CHD'||type==='INF')&&!dateParts(dob))error('для ребенка/младенца нужна корректная дата рождения.');
+  if(type==='CHD'&&!ptc)error('выберите код PTC ребенка и проверьте его по возрасту на дату поездки.');
+  if(pass&&!/^[A-Z0-9]+$/.test(pass))error('номер документа должен содержать только латинские буквы и цифры.');
+  if(makeDocs){if(!pass)error('для SSR DOCS нужен номер паспорта.');if(!dateParts(dob))error('для SSR DOCS нужна корректная дата рождения.');if(!dateParts(expiry))error('для SSR DOCS нужна корректная дата окончания паспорта.');if(!iso2By3[cit3])error('для выбранного гражданства нет ISO-2 кода в справочнике.');if(!iso2By3[issue3])error('для выбранной страны выдачи нет ISO-2 кода в справочнике.');}
+  if(makeFoid&&!pass)error('для FOID нужен номер документа (или отключите FOID).');
+  const phoneNumber=phoneDigits(phone);
+  if((phone||makeCtcm)&&(phoneNumber.length<8||phoneNumber.length>15))error('для P.MOWM/CTCM нужен телефон в международном формате (8–15 цифр, включая код страны).');
+  if(makeCtce){if(!email||!/^[A-Z0-9._+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email))error('для CTCE нужен корректный email с латинскими буквами и ASCII-символами.');}
+  if(type==='ADT'&& !['MR','MRS','MISS','MS','MSTR'].includes(title))error('проверьте титул.');
+  if(!['M','F'].includes(gender))error('выберите пол для DOCS.');
+  return {n,type,last,first,title,gender,dob,pass,expiry,cit3,issue3,phone,email,ptc,carrier};
+ });
+ if(problems.length){out.value='';showErrors(problems);renderResultGroups([],[],[]);saveState();return ''}
+ const passengerGroups=records.map(p=>{
+  const passengerLines=[];
+  if(p.type==='ADT')passengerLines.push(`N.${p.last}/${p.first} ${p.title}`);
+  else if(p.type==='CHD')passengerLines.push(`N.${p.last}/${p.first} ${p.title}*P-${p.ptc} DOB${ddmmm(p.dob)}`);
+  else passengerLines.push(`N.I/${p.last}/${p.first} ${p.title}*${ddmmm(p.dob)} P-INF`);
+  if(p.phone)passengerLines.push(`P.MOWM*${phoneDigits(p.phone)} ${p.last}/${p.first}`);
+  if(makeDocs)passengerLines.push(`SI.P${p.n}/SSRDOCS${p.carrier}HK1/P/${iso2By3[p.issue3]}/${p.pass}/${iso2By3[p.cit3]}/${ddmmm(p.dob)}/${p.gender}/${ddmmm(p.expiry)}/${p.last}/${p.first}`);
+  if(makeCtce)passengerLines.push(`SI.P${p.n}/SSRCTCE${p.carrier}HK1/${encodeEmail(p.email)}`);
+  if(makeCtcm)passengerLines.push(`SI.P${p.n}/SSRCTCM${p.carrier}HK1/${phoneDigits(p.phone)}`);
+  if(makeFoid)passengerLines.push(`SI.P${p.n}/SSRFOID${p.carrier}HK1/PP${p.pass}`);
+  return {title:`Пассажир ${p.n} · ${p.last}/${p.first}`,lines:passengerLines};
+ });
+ const agencyLines=[`P.MOWT*${agencyPhone} SMARTWAY`,`P.MOWE*${encodeEmail(agencyEmail)}`],closingLines=[];
+ if(tkxl)closingLines.push(tkxlTime?`T.TAW/${ddmmm(tkxl,false)}/${tkxlTime.replace(':','')}`:`T.TAU/${ddmmm(tkxl,false)}`);
+ if(document.getElementById('includeEnd').checked)closingLines.push('E');
+ lines.push(...passengerGroups.map(group=>group.lines[0]),...agencyLines,...passengerGroups.flatMap(group=>group.lines.slice(1)),...closingLines);
+ out.value=lines.join('\n');renderResultGroups(agencyLines,passengerGroups,closingLines);showErrors([]);saveState();return out.value;
+}
+
+const PNR_STORAGE_KEY='smartway.galileoPnrGenerator.v1';
+const savedSettingIds=['airline','agencyPhone','agencyEmail','tkxl','tkxl_time','makeDocs','makeCtce','makeCtcm','makeFoid','includeEnd'];
+const savedPassengerKeys=['lastName','firstName','type','title','gender','dob','childPtc','passport','passExpiry','citizenship','issueCountry','issueAuto','phone','email','airlineOverride'];
+function saveState(){
+ const state={version:1,settings:{},passengers:getBlocks().map(block=>{const values={};block.querySelectorAll('[data-key]').forEach(el=>{values[el.dataset.key]=el.type==='checkbox'?el.checked:el.value});return values}),generated:Boolean(out.value.trim())};
+ savedSettingIds.forEach(id=>{const el=document.getElementById(id);state.settings[id]=el.type==='checkbox'?el.checked:el.value});
+ try{localStorage.setItem(PNR_STORAGE_KEY,JSON.stringify(state));return true}catch(_error){return false}
+}
+function restoreState(){
+ let state;try{state=JSON.parse(localStorage.getItem(PNR_STORAGE_KEY)||'null')}catch(_error){return false}
+ if(!state||state.version!==1||!Array.isArray(state.passengers))return false;
+ const settings=state.settings&&typeof state.settings==='object'?state.settings:{};
+ savedSettingIds.forEach(id=>{const el=document.getElementById(id),value=settings[id];if(el.type==='checkbox'&&typeof value==='boolean')el.checked=value;else if(typeof value==='string')el.value=value});
+ const records=state.passengers.slice(0,9).filter(record=>record&&typeof record==='object'&&!Array.isArray(record)).map(record=>{const values={};savedPassengerKeys.forEach(key=>{if(key==='issueAuto'){if(typeof record[key]==='boolean')values[key]=record[key]}else if(typeof record[key]==='string')values[key]=record[key].slice(0,1000)});return values});
+ records.forEach(values=>addPassenger(values));renumber();
+ if(state.generated&&records.length)generate();else saveState();
+ return true;
+}
+
+document.getElementById('add').addEventListener('click',()=>{addPassenger();saveState()});
+document.getElementById('add2').addEventListener('click',()=>{addPassenger();addPassenger();saveState()});
+document.getElementById('clear').addEventListener('click',()=>{passengers.replaceChildren();renumber();out.value='';showErrors([]);saveState()});
+document.getElementById('demo').addEventListener('click',()=>{passengers.replaceChildren();addPassenger({lastName:'TESTOV',firstName:'IVAN',gender:'M',type:'ADT',title:'MR',dob:'1990-04-12',passport:'TEST123456',passExpiry:'2030-04-12',citizenship:'RUS',issueCountry:'RUS',phone:'+79990000000',email:'demo@example.com'});document.getElementById('airline').value='YY';document.getElementById('tkxl').value='';document.getElementById('tkxl_time').value='';document.getElementById('includeEnd').checked=false;out.value='';showErrors([]);saveState()});
+document.getElementById('generate').addEventListener('click',()=>{generate();saveState()});
+document.getElementById('download').addEventListener('click',()=>{if(!generate())return;const blob=new Blob([out.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='galileo_pnr_commands.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+document.addEventListener('input',event=>{if(event.target.matches('input,select')){out.value='';showErrors([]);renderResultGroups([],[],[]);saveState()}});
+document.addEventListener('change',event=>{if(event.target.matches('input,select')){out.value='';showErrors([]);renderResultGroups([],[],[]);saveState()}});
+document.getElementById('print').addEventListener('click',()=>window.print());
+if(!restoreState())addPassenger();
+</script>
+</body>
+</html>

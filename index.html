@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#c8dd80" />
+    <meta name="description" content="Galileo / Travelport Smartpoint — инструкции и исходные учебные материалы." />
+    <title>GALILEO / Travelport Smartpoint — Smartway</title>
+    <link rel="icon" type="image/svg+xml" href="assets/smartway-symbol.svg" />
+    <link rel="stylesheet" href="src/galileo.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Smartway">
+        <img class="brand-symbol" src="assets/smartway-symbol.svg" alt="" aria-hidden="true" />
+        <span class="brand-name">smartway</span>
+      </a>
+      <nav class="top-nav" aria-label="Навигация">
+        <a class="nav-pill active" href="#guide">Инструкции</a>
+        <button class="nav-pill" type="button" data-open-documents>Материалы</button>
+        <button class="nav-pill" type="button" data-open-chapter="14">Шпаргалка команд</button>
+        <button class="nav-pill" type="button" data-open-generator>Генератор PNR</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="guide-shell" id="guide" aria-labelledby="guide-title">
+        <div class="guide-heading">
+          <h1 id="guide-title">GALILEO / Travelport Smartpoint</h1>
+        </div>
+
+        <div class="guide-layout">
+          <aside class="sidebar" aria-label="Разделы базы знаний">
+            <div class="sidebar-top">
+              <div class="sidebar-title">Содержание</div>
+              <label class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.2 4.2"></path></svg>
+                <input id="searchInput" type="search" placeholder="Команда или тема" autocomplete="off" aria-label="Поиск по инструкциям" />
+                <kbd>Ctrl K</kbd>
+              </label>
+            </div>
+            <div id="searchResults" class="search-results" hidden></div>
+            <div id="chapterList" class="chapter-list" role="tablist" aria-label="Учебные разделы"></div>
+            <div class="sidebar-bottom">
+              <button class="quick-link" type="button" data-open-chapter="14"><span class="quick-icon">⌘</span><span><strong>Шпаргалка команд</strong></span><span class="quick-arrow">↗</span></button>
+              <button class="quick-link document-shortcut" type="button" data-open-documents><span class="quick-icon">↧</span><span><strong>Исходные документы</strong></span><span class="quick-arrow">↗</span></button>
+            </div>
+          </aside>
+
+          <div class="article-column">
+            <div id="guideContent" class="article-card" role="tabpanel" tabindex="0" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+      <section id="pnrGeneratorView" class="pnr-generator-view" aria-label="Генератор PNR" hidden>
+        <iframe title="Генератор элементов PNR Travelport / Galileo" data-src="assets/galileo/galileo_pnr_generator.html" allow="clipboard-write"></iframe>
+      </section>
+    </main>
+
+    <script src="data/galileo-data.js"></script>
+    <script src="src/galileo.js"></script>
+    <script src="src/fireworks.js"></script>
+    <script src="src/garland.js"></script>
+  </body>
+</html>
